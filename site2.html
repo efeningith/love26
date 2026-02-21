@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Love</title>
+
+<style>
+:root{
+    --pink1:#ff5fa2;
+    --pink2:#ff9ad5;
+    --glass:rgba(255,255,255,0.15);
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ff4e8a,#ff9acb);
+}
+
+/* CARD */
+.card{
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.2);
+    text-align:center;
+    width:90%;
+    max-width:420px;
+    position:absolute;
+    transition:.6s;
+}
+
+.hidden{
+    opacity:0;
+    pointer-events:none;
+    transform:scale(.9);
+}
+
+/* INPUT */
+input{
+    padding:10px;
+    width:80%;
+    border-radius:20px;
+    border:2px solid #ff4e8a;
+    text-align:center;
+}
+
+/* BUTTON */
+button{
+    margin-top:15px;
+    padding:10px 25px;
+    border-radius:20px;
+    border:none;
+    background:#ff4e8a;
+    color:white;
+    cursor:pointer;
+}
+
+/* SLOT */
+.slot img{
+    width:28%;
+    max-width:100px;
+    aspect-ratio:1/1;
+    object-fit:cover;
+    border-radius:15px;
+    margin:5px;
+}
+
+/* PET */
+.pet-container img{
+    width:120px;
+    transition:.3s;
+}
+
+/* FINAL SCENE */
+#finalScene{
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(120deg,#ff5fa2,#ff9ad5,#ffc1e3);
+    background-size:400% 400%;
+    animation:bgMove 12s ease infinite;
+    position:absolute;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+}
+
+.glass{
+    padding:70px 40px;
+    border-radius:40px;
+    background:var(--glass);
+    backdrop-filter:blur(20px);
+    box-shadow:0 30px 80px rgba(0,0,0,.25);
+    text-align:center;
+}
+
+.heart{
+    font-size:130px;
+    cursor:pointer;
+    animation:pulse 1.8s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.1)}
+}
+
+.name{
+    font-size:42px;
+    color:white;
+    margin-top:20px;
+    opacity:0;
+    transition:1s;
+    text-shadow:0 0 20px rgba(255,255,255,.9);
+}
+
+/* MOBILE */
+@media (max-width:480px){
+    .heart{font-size:100px;}
+    .glass{padding:50px 25px;}
+}
+
+/* EMOJI BURST */
+.emoji{
+    position:absolute;
+    font-size:28px;
+    pointer-events:none;
+    animation:burst 1.8s ease-out forwards;
+}
+
+@keyframes burst{
+    to{
+        transform:translate(var(--x),var(--y)) scale(1.6);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="card" id="loginCard">
+    <h2>❤️ Love Code ❤️</h2>
+    <p>Giriş kodunu gir:</p>
+    <input type="password" id="codeInput" placeholder="Kod">
+    <br>
+    <button onclick="checkCode()">Giriş</button>
+</div>
+
+<!-- SLOT -->
+<div class="card hidden" id="slotCard">
+    <h2>💖 Love Slot 💖</h2>
+    <div class="slot">
+        <img id="img1" src="üzgün1.jpg">
+        <img id="img2" src="üzgün2.jpg">
+        <img id="img3" src="mutlu kedi.jpg">
+    </div>
+    <button onclick="spin()">Çevir</button>
+    <div id="message"></div>
+</div>
+
+<!-- PET -->
+<div class="card hidden" id="petCard">
+    <h2>🍓 Besle ve Büyüt 🍰</h2>
+    <div class="pet-container">
+        <img id="pet" src="kedii.png">
+    </div>
+    <button onclick="feed()">🍕 Yemek Ver</button>
+    <div id="status">Seviye: 1 | Boyut: 120px</div>
+</div>
+
+<!-- FINAL -->
+<div id="finalScene" class="hidden">
+    <div class="glass">
+        <div class="heart" id="finalHeart" onclick="showLove(event)">❤️</div>
+        <div class="name" id="finalName">Melisa</div>
+    </div>
+</div>
+
+<script>
+
+/* GEÇİŞ */
+function show(next){
+    document.querySelectorAll(".card, #finalScene").forEach(el=>{
+        el.classList.add("hidden");
+    });
+    next.classList.remove("hidden");
+}
+
+/* LOGIN */
+let loginStatus=null;
+
+function checkCode(){
+    const code=document.getElementById("codeInput").value;
+    loginStatus=(code==="26")?"correct":"wrong";
+    show(document.getElementById("slotCard"));
+}
+
+/* SLOT */
+const symbols=["üzgün1.jpg","mutlu kedi.jpg","üzgün2.jpg","mutlu kedi2.jpg"];
+
+function spin(){
+    const img1=document.getElementById("img1");
+    const img2=document.getElementById("img2");
+    const img3=document.getElementById("img3");
+    let counter=0;
+
+    const interval=setInterval(()=>{
+        img1.src=symbols[Math.floor(Math.random()*symbols.length)];
+        img2.src=symbols[Math.floor(Math.random()*symbols.length)];
+        img3.src=symbols[Math.floor(Math.random()*symbols.length)];
+        counter++;
+
+        if(counter>20){
+            clearInterval(interval);
+            if(loginStatus==="correct"){
+                img1.src=img2.src=img3.src=symbols[1];
+                document.getElementById("message").innerText="Doğru 💖";
+                setTimeout(()=>show(document.getElementById("petCard")),1500);
+            }else{
+                img1.src=img2.src=img3.src=symbols[0];
+                document.getElementById("message").innerText="Yanlış kod 💔";
+            }
+        }
+    },100);
+}
+
+/* PET */
+let level=1;
+let size=120;
+const maxSize=300;
+
+function feed(){
+    if(size>=maxSize) return;
+    level++;
+    size+=20;
+    const pet=document.getElementById("pet");
+    pet.style.width=size+"px";
+
+    if(size>=maxSize){
+        document.getElementById("status").innerText="Teşekkürler ❤️";
+        setTimeout(()=>show(document.getElementById("finalScene")),1500);
+    }else{
+        document.getElementById("status").innerText=
+        "Seviye: "+level+" | Boyut: "+size+"px";
+    }
+}
+
+/* FINAL BURST */
+function showLove(e){
+
+    const heart=document.getElementById("finalHeart");
+    const name=document.getElementById("finalName");
+
+    heart.innerText="💔";
+    name.style.opacity="1";
+
+    const x=e.clientX || e.touches?.[0]?.clientX;
+    const y=e.clientY || e.touches?.[0]?.clientY;
+
+    for(let i=0;i<16;i++){
+        const emoji=document.createElement("div");
+        emoji.className="emoji";
+        emoji.textContent=Math.random()>0.5?"❤️":"🐱";
+
+        const angle=Math.random()*Math.PI*2;
+        const distance=80+Math.random()*120;
+
+        emoji.style.left=x+"px";
+        emoji.style.top=y+"px";
+        emoji.style.setProperty("--x",Math.cos(angle)*distance+"px");
+        emoji.style.setProperty("--y",Math.sin(angle)*distance+"px");
+
+        document.body.appendChild(emoji);
+        setTimeout(()=>emoji.remove(),1800);
+    }
+}
+
+</script>
+
+</body>
+</html>
